@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartão RP</title>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    background:#e9e9e9;
+    text-align:center;
+    padding:20px;
+}
+
+.formulario{
+    background:white;
+    padding:20px;
+    max-width:500px;
+    margin:auto;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    padding:10px 15px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.card{
+    width:700px;
+    height:400px;
+    background:white;
+    margin:30px auto;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,0.3);
+    position:relative;
+}
+
+.topo{
+    height:70px;
+    background:#c62828;
+    color:white;
+    display:flex;
+    align-items:center;
+    padding-left:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.foto{
+    position:absolute;
+    top:90px;
+    right:30px;
+    width:150px;
+    height:180px;
+    border:2px solid black;
+    object-fit:cover;
+}
+
+.info{
+    position:absolute;
+    top:100px;
+    left:120px;
+    text-align:left;
+    font-size:18px;
+}
+
+.id{
+    position:absolute;
+    bottom:30px;
+    left:30px;
+    font-weight:bold;
+}
+
+.rodape{
+    position:absolute;
+    bottom:10px;
+    right:20px;
+    font-size:12px;
+    color:#666;
+}
+
+#status{
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Cartão de Identificação RP</h1>
+
+<p id="status"></p>
+
+<div class="formulario">
+
+<input type="text" id="nome" placeholder="Nome">
+<input type="text" id="apelido" placeholder="Apelido">
+<input type="date" id="nascimento">
+<input type="text" id="nacionalidade" placeholder="Nacionalidade">
+<input type="file" id="foto" accept="image/*">
+
+<br>
+
+<button id="btnGerar" onclick="gerarCartao()">Criar Cartão</button>
+<button onclick="downloadCartao()">Descarregar PNG</button>
+
+</div>
+
+<div class="card" id="cartao">
+
+<div class="topo">
+Cartão de Identificação RP
+</div>
+
+<div class="info">
+<p><b>Nome:</b> <span id="cNome">---</span></p>
+<p><b>Apelido:</b> <span id="cApelido">---</span></p>
+<p><b>Nascimento:</b> <span id="cNascimento">---</span></p>
+<p><b>Nacionalidade:</b> <span id="cNacionalidade">---</span></p>
+</div>
+
+<img id="cFoto" class="foto">
+
+<div class="id">
+ID: <span id="cID">---</span>
+</div>
+
+<div class="rodape">
+Válido apenas para Roleplay
+</div>
+
+</div>
+
+<script>
+
+let criado = localStorage.getItem("cartaoCriado") === "true";
+
+document.getElementById("foto").addEventListener("change", function(e){
+    const file = e.target.files[0];
+
+    if(file){
+        const reader = new FileReader();
+
+        reader.onload = function(event){
+            document.getElementById("cFoto").src = event.target.result;
+        };
+
+        reader.readAsDataURL(file);
+    }
+});
+
+function gerarID(){
+    return Math.floor(100000000 + Math.random()*900000000);
+}
+
+function gerarCartao(){
+
+    if(criado){
+        document.getElementById("status").innerText =
+        "Já criaste um cartão. Pede autorização para alterar.";
+        return;
+    }
+
+    document.getElementById("cNome").textContent =
+    document.getElementById("nome").value;
+
+    document.getElementById("cApelido").textContent =
+    document.getElementById("apelido").value;
+
+    document.getElementById("cNascimento").textContent =
+    document.getElementById("nascimento").value;
+
+    document.getElementById("cNacionalidade").textContent =
+    document.getElementById("nacionalidade").value;
+
+    document.getElementById("cID").textContent = gerarID();
+
+    localStorage.setItem("cartaoCriado", "true");
+
+    document.getElementById("status").innerText =
+    "Cartão criado com sucesso!";
+}
+
+function downloadCartao(){
+
+html2canvas(document.getElementById("cartao")).then(canvas => {
+
+    const link = document.createElement("a");
+
+    link.download = "cartao-rp.png";
+    link.href = canvas.toDataURL();
+
+    link.click();
+
+});
+
+}
+</script>
+
+</body>
+</html>
